@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAR MASTERS 2.0 | Ultimate Garage Quiz</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--bg:#080a0e;--panel:#111720;--panel2:#1a222e;--red:#ff3038;--orange:#ff7938;--white:#f4f6fa;--muted:#929cab;--line:#2b3543;--green:#43dfa0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#35232a 0,transparent 52%),var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;min-height:100vh}
+button,select{font:inherit}button{cursor:pointer}header{height:74px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#090c12ed;position:sticky;top:0;z-index:5}
+.logo{font:900 20px Orbitron;letter-spacing:2px}.logo span,h1 span{color:var(--red)}.topdata{display:flex;gap:18px;color:var(--muted);font-weight:700}.topdata b{color:var(--orange)}
+main{max-width:1120px;margin:auto;padding:35px 22px 60px}.screen{display:none}.screen.active{display:block;animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:35px 8px}.eyebrow{font:600 11px Orbitron;letter-spacing:4px;color:var(--red)}h1{font:900 clamp(34px,7vw,65px)/1.12 Orbitron;margin:17px 0}.subtitle{font-size:19px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat,.panel,.question-card,.car-card,.history-card{background:linear-gradient(145deg,var(--panel),#0d1219);border:1px solid var(--line);border-radius:13px;padding:19px}.stat{text-align:center}.stat strong{display:block;font:700 23px Orbitron;color:var(--orange)}.stat small{color:var(--muted);letter-spacing:1.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel h2{font:700 14px Orbitron;margin:0 0 17px}.panel p{color:var(--muted);font-size:17px}
+label{display:block;color:var(--muted);font-weight:700;margin:12px 0 5px}select{width:100%;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:white}
+.btn{border:0;background:var(--red);color:white;padding:14px 19px;border-radius:8px;font:700 11px Orbitron;letter-spacing:1px;transition:.18s}.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}.btn.secondary{background:var(--panel2);border:1px solid var(--line)}.btn.orange{background:#c85a27}.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}.wide{width:100%;margin-top:18px;padding:17px}
+.navbuttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.xpbar,.progress{height:8px;border-radius:20px;background:#28313d;overflow:hidden}.xpbar div,.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--orange));transition:.25s}
+#quizTop{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:15px}.pill{padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:var(--panel2);font-weight:700}.progress{margin-bottom:20px}
+.question-card{padding:clamp(18px,4vw,34px)}.qcat{font:600 11px Orbitron;letter-spacing:2px;color:var(--orange)}.qnum{font-size:13px;color:var(--muted);margin-top:10px}.question{font-size:clamp(23px,4vw,33px);font-weight:700;line-height:1.25;margin:14px 0 20px}
+.photo-slot{width:100%;height:230px;border:1px dashed #596576;border-radius:10px;background:linear-gradient(135deg,#171e28,#0c1118);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0 20px;color:#8f9aaa;text-align:center;padding:12px}.photo-slot img{width:100%;height:100%;object-fit:cover}.photo-slot.hidden{display:none}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{border:1px solid var(--line);background:var(--panel2);color:white;text-align:left;border-radius:9px;padding:15px;font-size:17px;font-weight:700;min-height:58px}.answer:hover:not(:disabled){border-color:var(--red)}.answer.correct{background:#123728;border-color:var(--green)}.answer.wrong{background:#3a1a21;border-color:var(--red)}.answer:disabled{cursor:default}
+.quizfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:19px}.timer{font:700 22px Orbitron;color:var(--orange)}.timer.danger{color:var(--red)}.lifelines{display:flex;gap:8px;flex-wrap:wrap}.feedback{min-height:30px;font-size:18px;font-weight:700;margin-top:15px}.good{color:var(--green)}.bad{color:var(--red)}
+.result{text-align:center;padding:25px}.bigscore{font:900 clamp(48px,9vw,72px) Orbitron;color:var(--orange);margin:18px}.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.garage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.car-card{text-align:center}.car-emoji{font-size:42px}.car-card h3{font:700 12px Orbitron}.car-card p{color:var(--muted)}.locked{opacity:.4;filter:grayscale(1)}
+.history{display:grid;gap:10px}.history-card{display:flex;justify-content:space-between;gap:12px;align-items:center}.muted{color:var(--muted)}.tag{font:600 10px Orbitron;color:var(--orange)}
+footer{text-align:center;border-top:1px solid var(--line);padding:24px;color:#657080;font-size:13px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.garage{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 4%}.topdata{gap:8px;font-size:13px}}
+@media(max-width:390px){.garage{grid-template-columns:1fr}.topdata span:first-child{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">CAR<span>MASTERS</span> <small style="font:600 9px Rajdhani;color:#89919e">2.0</small></div><div class="topdata"><span id="level">LEVEL 1</span><span><b id="xp">0</b> XP</span></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="eyebrow">ULTIMATE AUTOMOTIVE CHALLENGE</div><h1>KNOW YOUR<br><span>MACHINES.</span></h1><p class="subtitle">Más coches. Más preguntas. Ninguna repetida hasta agotar el garaje.</p></div>
+ <div class="stats"><div class="stat"><strong id="best">0</strong><small>RÉCORD</small></div><div class="stat"><strong id="games">0</strong><small>PARTIDAS</small></div><div class="stat"><strong id="answered">0</strong><small>RESPUESTAS</small></div><div class="stat"><strong id="accuracy">0%</strong><small>PRECISIÓN</small></div></div>
+ <div class="grid2">
+  <div class="panel"><h2>CONFIGURAR SESIÓN</h2>
+   <label>Dificultad</label><select id="difficulty"><option value="all">Todas</option><option value="easy">Principiante</option><option value="medium" selected>Experto</option><option value="hard">Leyenda</option></select>
+   <label>Categoría</label><select id="category"><option value="all">Todas las categorías</option><option>Motores</option><option>Superdeportivos</option><option>Marcas</option><option>Historia</option><option>Competición</option><option>Mecánica</option><option>Récords</option><option>JDM</option><option>Clásicos</option><option>Diseño</option></select>
+   <label>Preguntas por partida</label><select id="count"><option>10</option><option selected>20</option><option>30</option><option>40</option><option>50</option></select>
+   <button class="btn wide" onclick="startGame()">ENCENDER MOTOR ▶</button>
+   <div class="navbuttons"><button class="btn secondary" onclick="showGarage()">MI GARAJE</button><button class="btn secondary" onclick="showHistory()">HISTORIAL</button><button class="btn secondary" onclick="resetUsed()">REINICIAR BANCO</button></div>
+  </div>
+  <div class="panel"><h2>PROGRESO DEL PILOTO</h2><h3 id="rank">ROOKIE DRIVER</h3><div class="xpbar"><div id="xpbar"></div></div><p id="xptext">0 / 500 XP</p><hr style="border-color:var(--line);margin:22px 0"><h2>REGLAS DE LA TEMPORADA</h2><p>🎯 Las preguntas contestadas quedan guardadas y no vuelven a salir hasta agotar el banco de esa categoría y dificultad.</p><p>🔀 Las respuestas cambian de posición en cada partida.</p><p>🔥 Rachas, velocidad, comodines y experiencia.</p><p>📸 Cada pregunta admite una fotografía que puedes añadir tú mismo.</p></div>
+ </div>
+</section>
+<section id="quiz" class="screen">
+ <div id="quizTop"><span class="pill" id="counter">PREGUNTA 1/20</span><span class="pill">🔥 RACHA <b id="streak">0</b></span><span class="pill">⭐ <b id="score">0</b> PTS</span></div>
+ <div class="progress"><div id="progress"></div></div>
+ <div class="question-card"><div class="qcat" id="qcat"></div><div class="qnum" id="qnum"></div><div class="question" id="question"></div>
+  <div class="photo-slot" id="photo"><span>📷 HUECO PARA FOTOGRAFÍA<br><small>Configura la ruta de imagen en la pregunta del banco</small></span></div>
+  <div class="answers" id="answers"></div>
+  <div class="quizfoot"><div class="timer" id="timer">20.0s</div><div class="lifelines"><button class="btn secondary" id="fifty" onclick="fifty()">50:50</button><button class="btn secondary" id="extra" onclick="extraTime()">+10 SEG</button></div></div>
+  <div class="feedback" id="feedback"></div><button class="btn wide" id="next" onclick="nextQuestion()" disabled>SIGUIENTE →</button>
+ </div>
+</section>
+<section id="results" class="screen"><div class="result"><div class="eyebrow">SESSION COMPLETE</div><h1 id="resultTitle">BUENA CARRERA</h1><div class="bigscore" id="finalScore">0</div><p id="resultMessage" class="subtitle"></p></div><div class="resultgrid"><div class="stat"><strong id="rCorrect">0</strong><small>ACIERTOS</small></div><div class="stat"><strong id="rAccuracy">0%</strong><small>PRECISIÓN</small></div><div class="stat"><strong id="rStreak">0</strong><small>MEJOR RACHA</small></div></div><div class="panel" style="text-align:center;margin-top:16px"><h2>RECOMPENSAS</h2><p id="reward"></p><button class="btn" onclick="goHome()">VOLVER AL MENÚ</button> <button class="btn secondary" onclick="startGame()">OTRA PARTIDA</button></div></section>
+<section id="garageScreen" class="screen"><h1>MY <span>GARAGE</span></h1><p class="subtitle">Coches desbloqueables según tu experiencia.</p><div class="garage" id="garage"></div><button class="btn secondary" style="margin-top:20px" onclick="goHome()">← VOLVER</button></section>
+<section id="historyScreen" class="screen"><h1>RACE <span>LOG</span></h1><p class="subtitle">Tus últimas sesiones guardadas en este navegador.</p><div class="history" id="history"></div><button class="btn secondary" style="margin-top:20px" onclick="goHome()">← VOLVER</button></section>
+</main><footer>CAR MASTERS 2.0 · BUILT FOR TRUE CAR ENTHUSIASTS</footer>
+<script>
+// ============================================================
+// BANCO DE PREGUNTAS. Para añadir una foto, rellena image:
+// image: "imagenes/nombre-del-coche.jpg"
+// Deja image:"" si esa pregunta no lleva fotografía.
+// ============================================================
+const Q = [
+["¿Qué motor utiliza el Nissan GT-R R35?","V6 biturbo","V8 atmosférico","V10 biturbo","V12",0,"Motores","medium",""],
+["¿Qué fabricante desarrolló el motor 2JZ-GTE?","Toyota","Nissan","Honda","Mazda",0,"Motores","easy",""],
+["¿Cuántos cilindros tiene un V10?","8","10","12","16",1,"Motores","easy",""],
+["¿Qué significa DOHC?","Doble árbol de levas en cabeza","Doble turbo","Control variable de tracción","Doble embrague",0,"Motores","medium",""],
+["¿Qué motor equipa el Bugatti Chiron?","W16 quad-turbo","V12 biturbo","V10 atmosférico","V8 híbrido",0,"Motores","easy",""],
+["¿Qué marca popularizó el motor rotativo en deportivos?","Mazda","Ford","BMW","Volvo",0,"Motores","easy",""],
+["¿Qué ventaja aporta un motor bóxer?","Centro de gravedad bajo","Más cilindros por litro","Menor anchura","No necesita refrigeración",0,"Motores","medium",""],
+["¿Qué motor equipa el BMW M3 G80?","S58 seis cilindros biturbo","N55 seis cilindros turbo","V8 atmosférico","V10 atmosférico",0,"Motores","medium",""],
+["¿Qué componente acciona el turbocompresor convencional?","Los gases de escape","La correa auxiliar","El líquido refrigerante","El diferencial",0,"Motores","medium",""],
+["¿Qué significa RPM?","Revoluciones por minuto","Rendimiento por motor","Relación de presión máxima","Rango de potencia mecánica",0,"Motores","easy",""],
+["¿Qué disposición tiene el motor del Ferrari 458 Italia?","V8 atmosférico","V8 biturbo","V10 atmosférico","V12",0,"Motores","medium",""],
+["¿Qué tipo de motor usa el Mazda RX-8?","Rotativo Renesis","V6 biturbo","Bóxer","En línea de cuatro",0,"Motores","medium",""],
+["¿Qué significa la letra T en TSI de Volkswagen?","Turbocharged","Transmission","Torque","Twin Spark",0,"Motores","hard",""],
+["¿Qué motor lleva el Lexus LFA?","V10 atmosférico","V8 biturbo","V12 atmosférico","V6 híbrido",0,"Motores","medium",""],
+["¿Qué fabricante diseñó el V10 del Carrera GT?","Porsche","BMW","Audi","Mercedes-AMG",0,"Motores","hard",""],
+["¿Qué motor equipa el Lamborghini Huracán?","V10 atmosférico","V8 biturbo","V12 atmosférico","V6 híbrido",0,"Motores","easy",""],
+["¿Qué significa la configuración «flat-six»?","Seis cilindros bóxer","Seis cilindros en línea","V6 a 180 grados convencional","Seis cilindros en W",0,"Motores","medium",""],
+["¿Qué sistema permite desactivar cilindros para ahorrar combustible?","Desconexión de cilindros","Launch control","Overboost","Anti-lag",0,"Motores","medium",""],
+["¿Qué fabricante usa el motor B58?","BMW","Mercedes-Benz","Audi","Toyota exclusivamente",0,"Motores","medium",""],
+["¿Qué caracteriza a un motor atmosférico?","No utiliza sobrealimentación","Siempre tiene carburador","No necesita admisión","Funciona sin escape",0,"Motores","easy",""],
+
+["¿Qué modelo sustituyó al Lamborghini Murciélago?","Aventador","Huracán","Gallardo","Revuelto",0,"Superdeportivos","easy",""],
+["¿Qué motor lleva el McLaren F1 original?","V12 BMW atmosférico","V8 McLaren","V10 Honda","V12 Ferrari",0,"Superdeportivos","medium",""],
+["¿Quién fabrica el Agera RS?","Koenigsegg","Pagani","Rimac","Bugatti",0,"Superdeportivos","easy",""],
+["¿Qué sistema híbrido utiliza LaFerrari?","HY-KERS","e-tron","KERS-R","PHEV Twin",0,"Superdeportivos","hard",""],
+["¿Qué modelo sucedió al Ferrari F40?","F50","Enzo","288 GTO","F355",0,"Superdeportivos","medium",""],
+["¿Quién fabrica el Huayra?","Pagani","Lamborghini","Maserati","Bugatti",0,"Superdeportivos","easy",""],
+["¿Qué motor utiliza el Porsche 911 GT3 RS 992?","Bóxer 6 atmosférico","V8 biturbo","V6 híbrido","V10 atmosférico",0,"Superdeportivos","medium",""],
+["¿Quién fabrica el Jesko Absolut?","Koenigsegg","Rimac","Bugatti","Hennessey",0,"Superdeportivos","easy",""],
+["¿Qué fabricante creó el Honda NSX original?","Honda","Toyota","Nissan","Mitsubishi",0,"Superdeportivos","easy",""],
+["¿Qué motor monta el Audi R8 V10?","V10 atmosférico","V8 biturbo","V12 atmosférico","V6 biturbo",0,"Superdeportivos","easy",""],
+["¿Qué coche utiliza el sistema de aerodinámica activa ALA?","Lamborghini Huracán Performante","Ferrari F40","Porsche 959","McLaren F1",0,"Superdeportivos","hard",""],
+["¿Qué modelo de Ferrari tiene motor V12 delantero y dos plazas?","812 Superfast","296 GTB","F8 Tributo","SF90 Stradale",0,"Superdeportivos","medium",""],
+["¿Qué fabricante produce el Nevera?","Rimac","Koenigsegg","Pagani","Lotus",0,"Superdeportivos","easy",""],
+["¿Qué modelo de McLaren es conocido como P1?","McLaren P1","McLaren 720S","McLaren 675LT","McLaren Senna GTR",0,"Superdeportivos","easy",""],
+["¿Qué coche es el sucesor espiritual del McLaren F1 en filosofía de tres plazas?","GMA T.50","McLaren 765LT","Speedtail","Artura",0,"Superdeportivos","hard",""],
+["¿Qué fabricante creó el Zonda?","Pagani","Ferrari","Lamborghini","Maserati",0,"Superdeportivos","easy",""],
+["¿Qué modelo de Porsche es una versión enfocada a circuito del 911?","GT3 RS","Panamera","Macan","Taycan",0,"Superdeportivos","easy",""],
+["¿Qué coche lleva el motor V12 atmosférico L539?","Lamborghini Aventador","Ferrari F40","McLaren 570S","Porsche 918",0,"Superdeportivos","hard",""],
+["¿Qué modelo es el sucesor del Aventador?","Revuelto","Temerario","Urus","Sián",0,"Superdeportivos","medium",""],
+["¿Qué marca fabrica el Valkyrie?","Aston Martin","McLaren","Lotus","Jaguar",0,"Superdeportivos","medium",""],
+
+["¿De qué país es Koenigsegg?","Suecia","Alemania","Italia","Japón",0,"Marcas","easy",""],
+["¿Qué fabricante tiene cuatro aros en su logotipo?","Audi","BMW","Mercedes-Benz","Opel",0,"Marcas","easy",""],
+["¿Quién fundó Ferrari?","Enzo Ferrari","Ferruccio Lamborghini","Ferdinand Porsche","Ettore Bugatti",0,"Marcas","easy",""],
+["¿De dónde procede Subaru?","Japón","Corea del Sur","Alemania","Estados Unidos",0,"Marcas","easy",""],
+["¿Qué división deportiva pertenece a Mercedes-Benz?","AMG","M Sport","RS","Nismo",0,"Marcas","easy",""],
+["¿Qué marca fabrica el Skyline GT-R R34?","Nissan","Toyota","Mazda","Honda",0,"Marcas","easy",""],
+["¿Qué empresa fabrica el Corvette?","Chevrolet","Dodge","Ford","Cadillac",0,"Marcas","easy",""],
+["¿Qué marca utiliza el emblema del tridente?","Maserati","Alfa Romeo","Lancia","Abarth",0,"Marcas","easy",""],
+["¿Qué fabricante está asociado a la división Nismo?","Nissan","Honda","Toyota","Mitsubishi",0,"Marcas","medium",""],
+["¿Qué marca produce el modelo GR Yaris?","Toyota","Subaru","Mazda","Suzuki",0,"Marcas","easy",""],
+["¿A qué grupo pertenece Lamborghini?","Volkswagen Group","Stellantis","BMW Group","Renault Group",0,"Marcas","medium",""],
+["¿Qué fabricante usa la división M?","BMW","Mercedes-Benz","Audi","Lexus",0,"Marcas","easy",""],
+["¿Qué marca fabrica el modelo Giulia Quadrifoglio?","Alfa Romeo","Maserati","Fiat","Lancia",0,"Marcas","medium",""],
+["¿Qué fabricante tiene su sede histórica en Maranello?","Ferrari","Pagani","Lamborghini","Fiat",0,"Marcas","medium",""],
+["¿Qué marca creó el modelo Veyron?","Bugatti","Bentley","Koenigsegg","Lotus",0,"Marcas","easy",""],
+
+["¿En qué año se fundó Lamborghini?","1963","1947","1972","1980",0,"Historia","medium",""],
+["¿Cuál fue el primer Porsche de producción?","356","911","914","928",0,"Historia","medium",""],
+["¿En qué ciudad nació Maserati?","Bolonia","Módena","Turín","Milán",0,"Historia","hard",""],
+["¿Qué coche aparece como máquina del tiempo en Regreso al Futuro?","DeLorean DMC-12","Ford Mustang","Porsche 911","Chevrolet Camaro",0,"Historia","easy",""],
+["¿Qué diseñador dio forma al Lotus Esprit original?","Giorgetto Giugiaro","Marcello Gandini","Gordon Murray","Ian Callum",0,"Historia","hard",""],
+["¿En qué década apareció el primer Nissan Skyline GT-R?","Años 60","Años 70","Años 80","Años 90",0,"Historia","medium",""],
+["¿Qué modelo fue conocido como «Godzilla»?","Nissan Skyline GT-R R32","Toyota Supra A80","Mazda RX-7 FD","Honda NSX",0,"Historia","medium",""],
+["¿Qué fabricante lanzó el Countach?","Lamborghini","Ferrari","Maserati","De Tomaso",0,"Historia","easy",""],
+["¿Qué coche popularizó el concepto de superdeportivo moderno de motor central en Lamborghini?","Miura","Espada","Islero","Urraco",0,"Historia","hard",""],
+["¿Qué modelo clásico de Ford se lanzó en 1964?","Mustang","GT40","Capri","Escort RS",0,"Historia","easy",""],
+
+["¿Qué equipo ganó el campeonato de constructores de F1 en 2023?","Red Bull Racing","Ferrari","Mercedes","McLaren",0,"Competición","medium",""],
+["¿Qué significa DRS en Fórmula 1?","Drag Reduction System","Dynamic Racing Speed","Drive Rotation System","Direct Racing Setup",0,"Competición","medium",""],
+["¿En qué circuito se celebran las 24 Horas de Le Mans?","Circuit de la Sarthe","Spa-Francorchamps","Monza","Silverstone",0,"Competición","easy",""],
+["¿Cuántos títulos mundiales de F1 tiene Lewis Hamilton?","Siete","Cinco","Seis","Ocho",0,"Competición","medium",""],
+["¿Qué marca ganó fama en rally con el Audi quattro?","Audi","BMW","Mercedes-Benz","Opel",0,"Competición","easy",""],
+["¿Qué significa WRC?","World Rally Championship","World Racing Cup","Wide Rally Circuit","World Road Competition",0,"Competición","easy",""],
+["¿Qué fabricante compite con el 499P en resistencia?","Ferrari","Lamborghini","McLaren","Maserati",0,"Competición","medium",""],
+["¿Qué color se asocia tradicionalmente con los coches de carreras italianos?","Rojo","Verde","Azul","Amarillo",0,"Competición","medium",""],
+["¿Qué circuito es conocido como el Templo de la Velocidad?","Monza","Mónaco","Suzuka","Interlagos",0,"Competición","easy",""],
+["¿Qué fabricante logró numerosos éxitos con el 787B en Le Mans?","Mazda","Toyota","Nissan","Honda",0,"Competición","hard",""],
+["¿Qué piloto ganó el campeonato de F1 de 1994?","Michael Schumacher","Ayrton Senna","Damon Hill","Mika Häkkinen",0,"Competición","hard",""],
+["¿Qué fabricante compite en MotoGP con el equipo Ducati Lenovo?","Ducati","Aprilia","KTM","Yamaha",0,"Competición","easy",""],
+
+["¿Qué significa ABS?","Anti-lock Braking System","Automatic Brake Setup","Active Balance Suspension","Auto Boost System",0,"Mecánica","easy",""],
+["¿Para qué sirve el diferencial?","Permitir distintas velocidades de giro entre ruedas","Refrigerar el motor","Aumentar el octanaje","Controlar el alternador",0,"Mecánica","medium",""],
+["¿Qué hace el embrague?","Acopla y desacopla motor y transmisión","Refrigera el aceite","Controla los frenos","Regula la presión del turbo",0,"Mecánica","easy",""],
+["¿Qué significa AWD?","Tracción total","Tracción trasera","Tracción delantera","Cambio automático",0,"Mecánica","easy",""],
+["¿Qué pieza transforma el movimiento de los pistones en giro?","Cigüeñal","Árbol de levas","Alternador","Bomba de agua",0,"Mecánica","medium",""],
+["¿En qué unidad se mide el par motor?","Newton metro","Caballos","RPM","Litros",0,"Mecánica","medium",""],
+["¿Qué indica la relación de compresión?","Relación entre volumen máximo y mínimo del cilindro","Presión del circuito de frenos","Relación peso-potencia","Cantidad de combustible",0,"Mecánica","hard",""],
+["¿Qué hace el árbol de levas?","Controla la apertura de las válvulas","Gira las ruedas","Acciona el diferencial","Enfría los pistones",0,"Mecánica","medium",""],
+["¿Qué función tiene el intercooler?","Enfriar el aire comprimido de admisión","Enfriar el aceite de frenos","Calentar el combustible","Reducir el ruido del escape",0,"Mecánica","medium",""],
+["¿Qué es el subviraje?","El coche gira menos de lo que indica el volante","La parte trasera desliza más","El motor pierde compresión","Las ruedas bloquean al acelerar",0,"Mecánica","medium",""],
+["¿Qué es el sobreviraje?","La parte trasera pierde adherencia lateral","El coche gira menos de lo esperado","El turbo deja de soplar","El embrague patina",0,"Mecánica","medium",""],
+["¿Qué elemento conecta el diferencial con las ruedas motrices?","Palieres","Bujías","Válvulas","Amortiguadores",0,"Mecánica","medium",""],
+["¿Qué mide un caudalímetro?","La cantidad de aire que entra al motor","La presión del aceite","La temperatura de frenos","La velocidad del vehículo",0,"Mecánica","medium",""],
+["¿Qué hace la válvula wastegate?","Regula la presión del turbo desviando gases de escape","Aumenta la presión del aceite","Controla el ABS","Abre el circuito de refrigeración",0,"Mecánica","hard",""],
+["¿Qué es una caja de cambios de doble embrague?","Transmisión con dos embragues para seleccionar marchas","Caja manual sin embrague","Transmisión por correa","Caja automática con convertidor exclusivamente",0,"Mecánica","medium",""],
+
+["¿Qué coche superó los 490 km/h en una prueba de 2019?","Bugatti Chiron Super Sport 300+","Koenigsegg Agera R","Ferrari SF90","McLaren P1",0,"Récords","medium",""],
+["¿Qué modelo logró el récord 0-400-0 km/h en 2017?","Koenigsegg Agera RS","CCX","Jesko","One:1",0,"Récords","hard",""],
+["¿Qué modelos de Bugatti utilizan motor W16?","Veyron y Chiron","EB110 y Bolide","Divo y Tourbillon","Centodieci y Tourbillon",0,"Récords","medium",""],
+["¿Qué coche eléctrico de Rimac es conocido por sus prestaciones?","Nevera","Taycan","EQS","I-Pace",0,"Récords","easy",""],
+["¿Qué modelo de McLaren fue diseñado para una velocidad máxima muy elevada y baja resistencia?","Speedtail","Senna GTR","570S","Elva",0,"Récords","medium",""],
+
+["¿Qué significa JDM?","Japanese Domestic Market","Japanese Driving Mode","Japan Design Motorsport","Joint Drifting Machine",0,"JDM","easy",""],
+["¿Qué motor monta el Toyota Supra A80 biturbo?","2JZ-GTE","RB26DETT","13B-REW","4G63T",0,"JDM","easy",""],
+["¿Qué motor equipa el Nissan Skyline GT-R R34?","RB26DETT","2JZ-GTE","SR20DET","VQ35DE",0,"JDM","easy",""],
+["¿Qué sistema de tracción utiliza el Nissan GT-R R32?","ATTESA E-TS","Quattro","xDrive","SH-AWD",0,"JDM","medium",""],
+["¿Qué modelo de Mazda es famoso por su motor rotativo biturbo secuencial?","RX-7 FD","MX-5 ND","323F","CX-5",0,"JDM","medium",""],
+["¿Qué modelo de Honda es famoso por su motor B18C en versión Type R?","Integra Type R","NSX-R","S2000","Prelude",0,"JDM","hard",""],
+["¿Qué modelo de Mitsubishi es famoso por su sistema AWD y motor 4G63?","Lancer Evolution","3000GT exclusivamente","Eclipse Cross","Colt",0,"JDM","medium",""],
+["¿Qué deportivo ligero de Mazda tiene dos plazas y motor delantero-central?","MX-5","RX-8","Cosmo","323",0,"JDM","easy",""],
+["¿Qué modelo de Subaru es famoso por su motor bóxer turbo y tracción total?","Impreza WRX STI","BRZ","Legacy diésel","Justy",0,"JDM","easy",""],
+["¿Qué generación del Supra se conoce como A90?","Quinta generación","Cuarta generación","Tercera generación","Primera generación",0,"JDM","medium",""],
+
+["¿Qué coche clásico de Ferrari tiene el apodo «Il Commendatore» asociado a su fundador?","Ferrari no es un modelo; Enzo Ferrari era conocido así","F40","Testarossa","Dino 246",0,"Clásicos","hard",""],
+["¿Qué modelo de Jaguar ganó Le Mans en varias ocasiones durante los años 50?","D-Type","E-Type","XJ220","XK120",0,"Clásicos","hard",""],
+["¿Qué coche clásico de Mercedes tiene puertas tipo alas de gaviota?","300 SL","190E","600 SEL","C111",0,"Clásicos","easy",""],
+["¿Qué modelo de Ford es famoso por competir contra Ferrari en Le Mans?","GT40","Mustang Boss","Escort Cosworth","Thunderbird",0,"Clásicos","easy",""],
+["¿Qué modelo de Lancia es un icono del Grupo B?","Delta S4","Thema","Ypsilon","Kappa",0,"Clásicos","medium",""],
+["¿Qué deportivo británico clásico tiene un diseño de carrocería muy bajo y motor central?","Lotus Esprit","Mini Cooper","MGB","Austin Allegro",0,"Clásicos","medium",""],
+["¿Qué modelo de BMW es conocido como E30 M3?","BMW Serie 3 M de segunda generación","BMW Serie 5","BMW Z3","BMW 2002",0,"Clásicos","medium",""],
+
+["¿Qué diseñador está asociado al Lamborghini Miura?","Marcello Gandini","Giorgetto Giugiaro","Ian Callum","Frank Stephenson",0,"Diseño","hard",""],
+["¿Qué función cumple un alerón trasero?","Generar carga aerodinámica","Aumentar la cilindrada","Reducir la compresión","Refrigerar el diferencial",0,"Diseño","easy",""],
+["¿Qué es el efecto suelo en un coche?","Generar carga mediante el flujo de aire bajo el vehículo","Reducir peso del techo","Aumentar el sonido del escape","Enfriar los frenos",0,"Diseño","medium",""],
+["¿Qué material destaca por su alta rigidez y bajo peso en superdeportivos?","Fibra de carbono","Plomo","Hierro fundido","Madera maciza",0,"Diseño","easy",""],
+["¿Qué significa «berlinetta» en el mundo del automóvil?","Carrocería coupé deportiva","Todoterreno descapotable","Familiar de lujo","Furgoneta de competición",0,"Diseño","medium",""],
+["¿Qué es un difusor trasero?","Elemento que gestiona el flujo de aire bajo la zaga","Una pieza del sistema de escape","Un tipo de diferencial","Un radiador adicional",0,"Diseño","medium",""]
+].map((x,i)=>({id:"CM"+String(i+1).padStart(3,"0"),q:x[0],a:x.slice(1,5),c:x[5],cat:x[6],d:x[7],image:x[8],explain:"La respuesta correcta es: "+x[1]+".",}));
+
+// Rutas absolutas a las imágenes del equipo del usuario.
+const IMAGE_ROOT = "imagenes/";
+const IMAGE_FILES = {"1":"01_gtr_r35.jpg","2":"02_2jz_gte.jpg","3":"03_motor_v10.jpg","4":"04_dohc.jpg","5":"05_chiron_w16.jpg","6":"06_rotativo.jpg","7":"07_boxer.jpg","8":"08_bmw_m3.jpg","9":"09_turbo.jpg","10":"10_rpm.jpg","11":"11_ferrari_458.jpg","12":"12_mazda_rx8.jpg","13":"13_vw_tsi.jpg","14":"14_lexus_lfa.jpg","15":"15_carrera_gt.jpg","16":"16_huracan.jpg","17":"17_flat_six.jpg","18":"18_cilindros.jpg","19":"19_bmw_b58.jpg","20":"20_atmosferico.jpg","21":"21_aventador.jpg","22":"22_mclaren_f1.jpg","23":"23_agera_rs.jpg","24":"24_laferrari.jpg","25":"25_ferrari_f50.jpg","26":"26_pagani_huayra.jpg","27":"27_porsche_gt3_rs.jpg","28":"28_jesko_absolut.jpg","29":"29_honda_nsx.jpg","30":"30_audi_r8_v10.jpg","41":"41_koenigsegg_logo.jpg","42":"42_audi_logo.jpg","43":"43_enzo_ferrari.jpg","44":"44_subaru_logo.jpg","45":"45_mercedes_amg.jpg","46":"100_skyline_r34.jpg","47":"47_corvette.jpg","48":"48_maserati_logo.jpg","49":"49_nismo_logo.jpg","50":"50_toyota_gr_yaris.jpg","51":"51_lamborghini_logo.jpg","52":"52_bmw_m_logo.jpg","53":"53_giulia_quadrifoglio.jpg","54":"54_ferrari_maranello.jpg","55":"55_bugatti_veyron.jpg","56":"56_ferruccio_lamborghini.jpg","57":"57_porsche_356.jpg","58":"58_maserati_bologna.jpg","59":"59_delorean_dmc12.jpg","60":"60_lotus_esprit.jpg","61":"61_skyline_gtr_hakosuka.jpg","62":"62_skyline_gtr_r32.jpg","63":"63_lamborghini_countach.jpg","64":"64_lamborghini_miura.jpg","65":"65_ford_mustang.jpg","66":"66_red_bull_rb19.jpg","67":"67_drs_f1.jpg","68":"68_circuit_le_mans.jpg","69":"69_lewis_hamilton.jpg","70":"70_audi_quattro.jpg","71":"71_wrc_rally.jpg","72":"72_ferrari_499p.jpg","73":"73_rojo_corsa.jpg","74":"74_monza.jpg","75":"75_mazda_787b.jpg","76":"76_michael_schumacher.jpg","77":"77_ducati_motogp.jpg","78":"78_abs.jpg","79":"79_diferencial.jpg","80":"80_embrague.jpg","81":"81_awd.jpg","82":"82_ciguenal.jpg","83":"83_par_motor.jpg","84":"84_compresion.jpg","85":"85_arbol_levas.jpg","86":"86_intercooler.jpg","87":"87_subviraje.jpg","88":"88_sobreviraje.jpg","89":"89_palieres.jpg","90":"90_caudalimetro.jpg","91":"91_wastegate.jpg","92":"92_caja_doble_embrague.jpg","93":"93_chiron_ss_300.jpg","94":"23_agera_rs.jpg","95":"95_bugatti_w16.jpg","96":"96_rimac_nevera.jpg","97":"97_mclaren_speedtail.jpg","98":"98_jdm_cultura.jpg","99":"99_supra_a80.jpg","100":"100_skyline_r34.jpg","101":"101_skyline_r32.jpg","102":"102_mazda_rx7_fd.jpg","103":"103_integra_type_r.jpg","104":"104_lancer_evolution.jpg","105":"105_mazda_mx5.jpg","106":"106_impreza_wrx_sti.jpg","107":"107_supra_a90.jpg","108":"108_enzo_ferrari.jpg","109":"109_jaguar_d_type.jpg","110":"110_mercedes_300sl.jpg","111":"111_ford_gt40.jpg","112":"112_lancia_delta_s4.jpg","113":"60_lotus_esprit.jpg","114":"114_bmw_e30_m3.jpg","115":"115_lamborghini_miura.jpg","116":"116_aleron_trasero.jpg","117":"117_efecto_suelo.jpg","118":"118_fibra_carbono.jpg","119":"119_berlinetta.jpg","120":"120_difusor_trasero.jpg"};
+Q.forEach((q,i)=>{const file=IMAGE_FILES[i+1];if(file)q.image=IMAGE_ROOT+file;});
+
+
+// ============================================================
+// PROGRESO: IDs vistos guardados por combinación categoría/dificultad.
+// Cuando se agota el grupo filtrado, se reinicia SOLO ese grupo.
+// ============================================================
+const fresh=()=>({xp:0,best:0,games:0,correct:0,total:0,used:{},history:[]});
+let saveData;
+try{saveData=JSON.parse(localStorage.getItem("cm2save"))||fresh()}catch(e){saveData=fresh()}
+let run=[],idx=0,score=0,streak=0,bestStreak=0,right=0,time=20,tick=null,done=false,usedFifty=false,usedTime=false,lastCount=20;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("cm2save",JSON.stringify(saveData))}
+function level(){return Math.floor(saveData.xp/500)+1}
+function rank(){let l=level();return l>=30?"HYPERCAR LEGEND":l>=20?"MASTER DRIVER":l>=12?"PRO DRIVER":l>=7?"EXPERT DRIVER":l>=3?"RACING ENTHUSIAST":"ROOKIE DRIVER"}
+function screen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function updateHome(){let acc=saveData.total?Math.round(saveData.correct/saveData.total*100):0;$("level").textContent="LEVEL "+level();$("xp").textContent=saveData.xp;$("best").textContent=saveData.best;$("games").textContent=saveData.games;$("answered").textContent=saveData.total;$("accuracy").textContent=acc+"%";$("rank").textContent=rank();$("xpbar").style.width=(saveData.xp%500)/5+"%";$("xptext").textContent=(saveData.xp%500)+" / 500 XP";persist()}
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function groupKey(cat,dif){return cat+"|"+dif}
+function startGame(){
+ clearInterval(tick);
+ let cat=$("category").value,dif=$("difficulty").value,n=+$("count").value;
+ let pool=Q.filter(q=>(cat==="all"||q.cat===cat)&&(dif==="all"||q.d===dif));
+ if(!pool.length){alert("No hay preguntas en esa combinación.");return}
+ // Si quedan menos preguntas que las pedidas, completa con todas las restantes del banco filtrado.
+ let seen=saveData.usedAll||[];
+ let freshPool=pool.filter(q=>!seen.includes(q.id));
+ if(freshPool.length===0){
+  const poolIds=new Set(pool.map(q=>q.id));
+  saveData.usedAll=seen.filter(id=>!poolIds.has(id));
+  seen=saveData.usedAll;
+  freshPool=pool;
+  alert("¡Has agotado las preguntas disponibles de este filtro! Se han reiniciado para esa selección.");
+ }
+ let chosen=shuffle(freshPool).slice(0,Math.min(n,freshPool.length));
+ run=chosen.map(q=>({...q,opts:shuffle(q.a.map((v,i)=>({v,correct:i===q.c})))}));
+ idx=0;score=0;streak=0;bestStreak=0;right=0;usedFifty=false;usedTime=false;lastCount=run.length;
+ screen("quiz");$("score").textContent="0";$("streak").textContent="0";loadQ();
+}
+function loadQ(){
+ done=false;clearInterval(tick);let q=run[idx];
+ $("counter").textContent=`PREGUNTA ${idx+1}/${run.length}`;$("progress").style.width=(idx/run.length*100)+"%";$("qcat").textContent=q.cat.toUpperCase();$("qnum").textContent="QUESTION "+String(idx+1).padStart(2,"0");$("question").textContent=q.q;$("feedback").textContent="";$("feedback").className="feedback";$("next").disabled=true;$("next").textContent=idx===run.length-1?"VER RESULTADOS →":"SIGUIENTE →";
+ let photo=$("photo");photo.innerHTML=q.image?`<img src="${q.image}" alt="Fotografía de la pregunta" onerror="this.parentElement.innerHTML='📷 No se encuentra la imagen: '+${JSON.stringify(q.image)}">`:"<span>📷 HUECO PARA TU FOTOGRAFÍA<br><small>Añade una ruta en image: dentro de esta pregunta</small></span>";
+ let box=$("answers");box.innerHTML="";
+ q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+o.v;b.onclick=()=>answer(i);box.appendChild(b)});
+ $("fifty").disabled=usedFifty;$("extra").disabled=usedTime;time=20;timerPaint();tick=setInterval(()=>{time=Math.max(0,time-.1);timerPaint();if(time<=0)answer(-1)},100);
+}
+function timerPaint(){$("timer").textContent=time.toFixed(1)+"s";$("timer").classList.toggle("danger",time<=5)}
+function answer(i){
+ if(done)return;done=true;clearInterval(tick);let q=run[idx],buttons=[...document.querySelectorAll(".answer")],correctIndex=q.opts.findIndex(o=>o.correct);
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===correctIndex)b.classList.add("correct");if(j===i&&i!==correctIndex)b.classList.add("wrong")});
+ let fb=$("feedback");
+ if(i===correctIndex){right++;streak++;bestStreak=Math.max(bestStreak,streak);let pts=100+Math.floor(time*3)+Math.min(streak*20,200);score+=pts;$("score").textContent=score;$("streak").textContent=streak;fb.className="feedback good";fb.textContent="✓ CORRECTO · +"+pts+" PUNTOS"}
+ else{streak=0;$("streak").textContent=0;fb.className="feedback bad";fb.textContent=(i<0?"⌛ TIEMPO AGOTADO · ":"✕ INCORRECTO · ")+q.explain}
+ $("next").disabled=false;
+}
+function fifty(){if(usedFifty||done)return;usedFifty=true;let q=run[idx],buttons=[...document.querySelectorAll(".answer")];let wrong=shuffle(q.opts.map((o,i)=>o.correct?-1:i).filter(i=>i>=0)).slice(0,2);wrong.forEach(i=>{buttons[i].disabled=true;buttons[i].style.visibility="hidden"});$("fifty").disabled=true}
+function extraTime(){if(usedTime||done)return;usedTime=true;time+=10;timerPaint();$("extra").disabled=true}
+function nextQuestion(){if(!done)return;let q=run[idx];saveData.usedAll=saveData.usedAll||[];if(!saveData.usedAll.includes(q.id))saveData.usedAll.push(q.id);persist();idx++;if(idx>=run.length)finish();else loadQ()}
+function finish(){
+ clearInterval(tick);let accuracy=Math.round(right/run.length*100),earned=Math.floor(score/10)+right*10;saveData.xp+=earned;saveData.games++;saveData.correct+=right;saveData.total+=run.length;saveData.best=Math.max(saveData.best,score);
+ saveData.history.unshift({date:new Date().toLocaleDateString("es-ES"),score,right,total:run.length,accuracy});saveData.history=saveData.history.slice(0,20);
+ $("resultTitle").textContent=accuracy>=90?"HYPERCAR LEGEND":accuracy>=75?"MASTER DRIVER":accuracy>=50?"PRO DRIVER":"KEEP TRAINING";$("finalScore").textContent=score;$("resultMessage").textContent=`Has acertado ${right} de ${run.length}. Precisión: ${accuracy}%.`;$("rCorrect").textContent=right+"/"+run.length;$("rAccuracy").textContent=accuracy+"%";$("rStreak").textContent=bestStreak;$("reward").textContent=`+${earned} XP · Nivel ${level()} · ${rank()}`;
+ updateHome();screen("results")
+}
+function goHome(){clearInterval(tick);screen("home");updateHome()}
+const cars=[["Nissan Skyline R34","🏁",0],["Toyota Supra MK4","🚗",500],["BMW M3 E46","🏎️",1000],["Porsche 911 GT3 RS","🏎️",2000],["Ferrari F40","🐎",3500],["Lamborghini Aventador SVJ","🐂",5000],["McLaren F1","🏎️",7500],["Koenigsegg Agera RS","👑",10000],["Bugatti Chiron","💎",15000]];
+function showGarage(){screen("garageScreen");$("garage").innerHTML=cars.map(c=>`<div class="car-card ${saveData.xp<c[2]?"locked":""}"><div class="car-emoji">${saveData.xp>=c[2]?c[1]:"🔒"}</div><h3>${c[0]}</h3><p>${saveData.xp>=c[2]?"DESBLOQUEADO":c[2]+" XP necesarios"}</p></div>`).join("")}
+function showHistory(){screen("historyScreen");$("history").innerHTML=saveData.history.length?saveData.history.map(h=>`<div class="history-card"><div><b>${h.date}</b><div class="muted">${h.right}/${h.total} aciertos · ${h.accuracy}%</div></div><b>${h.score} PTS</b></div>`).join(""):'<p class="muted">Todavía no hay partidas guardadas.</p>'}
+function resetUsed(){if(!confirm("¿Reiniciar el historial de preguntas vistas? Tu XP y tus récords se conservarán."))return;saveData.usedAll=[];persist();alert("Banco reiniciado. ¡Todas las preguntas vuelven a estar disponibles!")}
+updateHome();
+</script>
+</body>
+</html>
